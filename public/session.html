@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Session Dashboard</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <header class="top"><a class="brand" href="/staff.html">← Staff home</a><span class="who" id="who"></span></header>
+  <main class="stack">
+    <div class="card" id="head"></div>
+    <div class="card highlight" id="join" hidden></div>
+    <div class="card highlight" id="save" hidden></div>
+
+    <div id="liveWrap" hidden>
+      <div class="grid">
+        <div class="card" id="help"></div>
+        <div class="card" id="stuck"></div>
+        <div class="card" id="bottlenecks"></div>
+        <div class="card" id="leaderboard"></div>
+      </div>
+      <div class="card" id="participants" style="margin-top:16px"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div id="tasks"></div><div id="taskForms"></div></div>
+      <div class="card"><div id="groups"></div><div id="groupForms"></div></div>
+      <div class="card" id="settings"></div>
+    </div>
+  </main>
+  <script type="module" src="/session.js"></script>
+</body>
+</html>

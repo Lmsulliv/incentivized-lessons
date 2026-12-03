@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Staff Home</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <header class="top"><a class="brand" href="/staff.html">🎯 Staff home</a><span class="who" id="who"></span></header>
+  <main>
+    <div class="grid two">
+      <section>
+        <div class="card">
+          <h2>Create course <span class="muted small">Staff.createCourse(name, term)</span></h2>
+          <form class="inline" data-action="createCourse">
+            <input name="name" placeholder="Course name, e.g. CS 201: Data Structures" required />
+            <input name="term" placeholder="Term, e.g. Spring 2027" />
+            <button class="primary">Create</button>
+          </form>
+        </div>
+        <div id="courses" class="stack" style="margin-top:16px"></div>
+      </section>
+      <section class="stack">
+        <div class="card" id="library"></div>
+        <div class="card">
+          <h2>New task template <span class="muted small">Staff.createTemplate(TaskTemplate)</span></h2>
+          <form class="stack" data-action="createTask">
+            <div class="row"><input name="title" placeholder="Task title" required style="flex:2" /><input name="estimatedMinutes" type="number" min="1" value="10" title="Estimated minutes" style="width:90px" /><span class="muted small">min</span></div>
+            <textarea name="description" placeholder="Description"></textarea>
+            <input name="completionCriteria" placeholder="Completion criteria" style="width:100%" />
+            <button class="primary">Add task template</button>
+          </form>
+        </div>
+        <div class="card" id="newPlan"></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/staff.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student View</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <header class="top"><a class="brand" href="/student.html">🎯 Student</a><span class="who" id="who"></span></header>
+  <main>
+    <!-- Home: courses + join -->
+    <section id="homeView" hidden>
+      <div class="grid">
+        <div class="card highlight">
+          <h2>Join a live session <span class="muted small">Student.joinSession(joinCode)</span></h2>
+          <form class="inline" data-action="joinSession">
+            <input name="joinCode" id="joinCode" placeholder="Join code, e.g. K7P2QD" required class="mono" style="text-transform:uppercase" />
+            <button class="primary">Join</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Join a course <span class="muted small">Student.joinCourse(enrollCode)</span></h2>
+          <form class="inline" data-action="joinCourse">
+            <input name="enrollCode" placeholder="Enroll code" required class="mono" style="text-transform:uppercase" />
+            <button>Join course</button>
+          </form>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <div class="card" id="mySessions"></div>
+        <div class="card" id="myCourses"></div>
+      </div>
+    </section>
+
+    <!-- Inside a session -->
+    <section id="sessionView" hidden class="stack">
+      <div class="card" id="sHead"></div>
+      <div class="grid two">
+        <div class="stack">
+          <div class="card" id="sTasks"></div>
+        </div>
+        <div class="stack">
+          <div class="card" id="sGroups"></div>
+          <div class="card" id="sLeaderboard"></div>
+          <div class="card" id="sCredit"></div>
+          <div class="card" id="sHelp"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/student.js"></script>
+</body>
+</html>

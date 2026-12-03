@@ -1,0 +1,194 @@
+---
+title: Gamified Assignment Dashboard
+---
+classDiagram
+    direction TB
+
+    class User {
+        <<abstract>>
+        -displayName : String
+        -email : String
+    }
+    class Student {
+        +joinSession(String joinCode) void
+        +getTotalHelpsGiven() int
+        +joinCourse(String enrollCode) void
+        +getCourses() List~Course~
+    }
+    class Staff {
+        -role : StaffRole
+        +viewDashboard(Session ses) void
+        +claimHelpRequest(HelpRequest req) void
+        +resolveHelpRequest(HelpRequest req) void
+        +moveStudent(Participation p, Group g) void
+        +assignHelpRequest(HelpRequest req, Staff helper) void
+        +createSession(Course c, String title) Session
+        +createCourse(String name, String term) Course
+        +enrollStudents(Course c, List~Student~ students) void
+        +createTemplate(Template t) void
+        +startSession(Session ses) void
+        +endSession(Session ses) void
+    }
+
+    class Template {
+        <<abstract>>
+        -id : ID
+        -name : String
+        -createdAt : DateTime
+        -lastUsedAt : DateTime
+        +duplicate() Template
+    }
+    class TaskTemplate {
+        -title : String
+        -description : String
+        -completionCriteria : String
+        -estimatedMinutes : int
+        +instantiate(int position) SessionTask
+    }
+    class LessonPlan {
+        +addTask(TaskTemplate t, int position) void
+        +reorderTasks(List~TaskTemplate~ order) void
+        +applyTo(Session ses) void
+    }
+    class GroupLayout {
+        +applyTo(Session ses) void
+    }
+    class GroupTemplate {
+        -name : String
+    }
+    class Course{
+      -id : ID
+        -name : String
+        -code : String
+        -term : String
+        -enrollCode : String
+        +enroll(Student s) void
+        +drop(Student s) void
+        +addAssistant(Staff s) void
+        +getRoster() List~Student~
+        +getSessions() List~Session~
+    }
+    class Session {
+        -id : ID
+        -title : String
+        -status : SessionStatus
+        -joinCode : String
+        -joinUrl : String
+        -startedAt : DateTime
+        -endedAt : DateTime
+        -stuckThresholdMinutes : int
+        -bottleneckThresholdPct : int
+        -leaderboardTopN : int
+        -allowSelfSelectGroups : bool
+        +start() void
+        +end() void
+        +isActive() bool
+        +generateQrCode() Image
+        +addTask(TaskTemplate t, int position) void
+        +removeTask(SessionTask t) void
+        +reorderTasks(List~SessionTask~ order) void
+        +addGroup(Group g) void
+        +removeGroup(Group g) void
+        +randomizeGroups(int groupSize) void
+        +saveAsLessonPlan(String name) LessonPlan
+        +saveGroupLayout(String name) GroupLayout
+        +getStuckParticipants() List~Participation~
+        +getBottlenecks() List~SessionTask~
+        +getTopGroups() List~Group~
+    }
+    class SessionTask {
+        -position : int
+        -title : String
+        -description : String
+        -completionCriteria : String
+        -estimatedMinutes : int
+        +getStuckCount() int
+    }
+    class Group {
+        -name : String
+        -isOpenToJoin : bool
+        +getScore() double
+        +getProgressPct() double
+    }
+    class Participation {
+        -joinedAt : DateTime
+        -helpsGiven : int = 0
+        +getCurrentTask() SessionTask
+        +joinGroup(Group g) JoinResult
+        +updateStatus(SessionTask task, ProgressStatus status) void
+        +requestHelp(SessionTask task) HelpRequest
+        +creditHelper(Participation helper) bool
+    }
+    class TaskProgress {
+        -status : ProgressStatus
+        -startedAt : DateTime
+        -completedAt : DateTime
+        +getDurationMinutes() int
+        +isStuck(int thresholdMinutes) bool
+    }
+
+    class HelpQueue {
+        +enqueue(HelpRequest req) void
+        +nextOpen() HelpRequest
+        +getOpenCount() int
+    }
+    class HelpRequest {
+        -status : HelpRequestStatus
+        -createdAt : DateTime
+        -claimedAt : DateTime
+        -resolvedAt : DateTime
+        +claim(Staff by) void
+        +resolve() void
+        +cancel() void
+    }
+
+    class ScoringPolicy {
+        -pointsPerTask : int = 10
+        -speedBonusPoints : int = 5
+        -pointsPerHelp : int = 3
+        +scoreCompletion(TaskProgress p) List~ScoreEntry~
+        +scoreHelp(Participation helper) ScoreEntry
+        +describeRules() String
+    }
+    class ScoreEntry {
+        -points : int
+        -type : ScoreType
+        -awardedAt : DateTime
+    }
+
+    User <|-- Student
+    User <|-- Staff
+    Template <|-- TaskTemplate
+    Template <|-- LessonPlan
+    Template <|-- GroupLayout
+
+    Staff "1" --> "0..*" Course : teaches
+    Staff "0..*" -- "0..*" Course : assists
+    Student "0..*" -- "0..*" Course : enrolled in
+    Course "1" -- "0..*" Session : holds
+    Course "0..1" -- "0..*" GroupLayout : saved for
+    Staff "1" --> "0..*" Template : owns
+    Staff "1" --> "0..*" Session : runs
+    LessonPlan "0..*" o-- "1..*" TaskTemplate : includes (ordered)
+    GroupLayout "1" *-- "1..*" GroupTemplate : contains
+    GroupTemplate "0..*" -- "0..*" Student : members
+    Session "0..*" -- "0..*" LessonPlan : imports from
+    Session "0..*" -- "0..1" GroupLayout : groups loaded from
+    Session "1" *-- "1..*" SessionTask : contains (ordered)
+    SessionTask "0..*" -- "0..1" TaskTemplate : copied from
+    Session "1" *-- "0..*" Group : contains
+    Session "1" *-- "0..*" Participation : contains
+    Student "1" -- "0..*" Participation : has
+    Group "0..1" -- "0..*" Participation : members
+    Participation "1" *-- "0..*" TaskProgress : tracks
+    SessionTask "1" -- "0..*" TaskProgress : tracked by
+    Session "1" *-- "1" HelpQueue : has
+    HelpQueue "1" *-- "0..*" HelpRequest : holds (ordered)
+    Participation "1" -- "0..*" HelpRequest : raises
+    HelpRequest "0..*" -- "0..1" SessionTask : about
+    HelpRequest "0..*" -- "0..1" Staff : claimed by
+    ScoringPolicy "1" -- "0..*" Session : applies to
+    ScoringPolicy "1" -- "0..*" ScoreEntry : produces
+    Group "1" *-- "0..*" ScoreEntry : earns
+    TaskProgress "1" -- "0..*" ScoreEntry : source of
+    Participation "1" -- "0..*" ScoreEntry : peer help source

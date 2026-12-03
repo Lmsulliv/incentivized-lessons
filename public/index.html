@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign In As</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <header class="top"><a class="brand" href="/">🎯 Gamified Assignment Dashboard</a><span class="who">Prototype: no real login</span></header>
+  <main>
+    <h1>Sign in as…</h1>
+    <p class="muted">Pick a user for this browser tab. Use a second tab to act as a different user at the same time.</p>
+    <h2 style="margin-top:20px">Staff</h2>
+    <div class="users" id="staff"></div>
+    <h2 style="margin-top:24px">Students</h2>
+    <div class="users" id="students"></div>
+  </main>
+  <script type="module">
+    import { api, esc } from '/api.js';
+    const users = await api('GET', '/users');
+    const next = new URLSearchParams(location.search).get('next');
+    const card = (u) => `<button class="user-btn" data-id="${esc(u.id)}" data-kind="${esc(u.kind)}">
+        <strong>${esc(u.displayName)}</strong><span class="muted small">${esc(u.role ?? 'Student')} · ${esc(u.email)}</span></button>`;
+    document.getElementById('staff').innerHTML = users.filter((u) => u.kind === 'Staff').map(card).join('');
+    document.getElementById('students').innerHTML = users.filter((u) => u.kind === 'Student').map(card).join('');
+    document.body.addEventListener('click', (e) => {
+      const b = e.target.closest('.user-btn');
+      if (!b) return;
+      sessionStorage.setItem('userId', b.dataset.id);
+      const staff = b.dataset.kind === 'Staff';
+      const home = staff ? '/staff.html' : '/student.html';
+      const allowed = staff ? ['/staff.html', '/session.html'] : ['/student.html'];
+      const ok = next && allowed.some((p) => next.startsWith(p));
+      location.href = ok ? next : home;
+    });
+  </script>
+</body>
+</html>
